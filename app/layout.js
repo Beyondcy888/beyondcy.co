@@ -1,5 +1,4 @@
 import { Plus_Jakarta_Sans, Inter } from "next/font/google";
-import CursorGlow from "@/components/CursorGlow";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -9,7 +8,7 @@ const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
 });
 
-// Font menu & tombol (navbar, tombol Login) — terlihat seperti Inter di desain.
+// Font menu & tombol (navbar) — terlihat seperti Inter di desain.
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
@@ -38,8 +37,8 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body>
-        {/* Cahaya interaktif: ikut kursor (desktop) / sentuhan jari (HP), di semua halaman */}
-        <CursorGlow />
+        {/* The cursor glow lives in app/(site)/layout.js and the 404 page: every public page has
+            it, the sign-in pages in app/(auth) do not (they keep their own background). */}
         {children}
       </body>
     </html>

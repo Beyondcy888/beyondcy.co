@@ -1,22 +1,26 @@
-/* Desktop (lebar desain 1440px): kapsul kaca tinggi 58px,
-   45px dari atas, 33px dari kiri/kanan. Melayang (fixed) saat halaman digulir. */
+/* The top bar (update v6, file 04): the Beyond 360° Dashboard bar's style. One long rounded pill
+   with a dark, slightly frosted background and a soft border; the logo on the left, the menu in
+   the middle, the active page on a filled pill that flows to the next one (lib/flowPill.js).
+   Desktop (design width 1440px): 45px from the top, 33px from the sides. It floats (fixed). */
 .nav {
   position: fixed;
   top: 45px;
   left: var(--page-gutter);
   right: var(--page-gutter);
   z-index: 50;
-  height: 58px;
+  min-height: 60px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 31px 0 45px;
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
-  background: rgba(12, 12, 13, 0.55);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  font-family: var(--font-ui);
+  gap: 16px;
+  padding: 9px 10px 9px 30px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 32px;
+  background: rgba(14, 14, 16, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  font-family: var(--font-body);
 }
 
 .topFade {
@@ -48,42 +52,84 @@
   }
 }
 
+.logo {
+  display: block;
+  border-radius: 8px;
+  line-height: 0;
+}
+
 .logo img {
   width: 100px;
   height: auto;
 }
 
-/* Menu di tengah layar */
+/* The menu, in the middle of the bar */
 .links {
-  position: absolute;
+  position: absolute; /* also the box the flowing pill is placed in */
   left: 50%;
   transform: translateX(-50%);
   display: flex;
-  gap: 53px;
-  font-size: 16px;
+  gap: 4px;
 }
 
-/* Efek hover tidak ada di desain — sementara cukup sedikit redup. */
-.links a:hover,
-.mobileMenu a:not(.login):hover {
-  opacity: 0.7;
-}
-
-.login {
+.links a {
+  position: relative;
+  z-index: 1; /* above the pill */
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 78px;
-  height: 40px;
-  border-radius: 10px;
-  background: var(--color-green-button);
-  font-family: var(--font-ui);
-  font-size: 14px;
-  font-weight: 600;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  /* the text cross-fades while the pill passes */
+  transition:
+    background-color 0.15s,
+    color 0.32s ease;
 }
 
-.login:hover {
-  filter: brightness(1.1);
+.links a:hover {
+  color: #ffffff;
+}
+
+.links a[aria-current="page"] {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+/* the flowing pill (lib/flowPill.js moves it with transform + width) */
+.pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, width;
+}
+
+/* once the pill is in place, the active link hands its background over to it */
+.links[data-flow="on"] a[aria-current="page"] {
+  background: transparent;
+  box-shadow: none;
+}
+
+.links a:focus-visible,
+.logo:focus-visible,
+.menuButton:focus-visible,
+.mobileMenu a:focus-visible {
+  outline: 2px solid var(--color-green);
+  outline-offset: 2px;
 }
 
 .menuButton,
@@ -92,18 +138,18 @@
   display: none;
 }
 
-/* ---------- Ponsel (desain: NAVBAR.png & screenshot mobile, lebar 402px) ---------- */
+/* ---------- Phones: logo + burger; the menu drops down from the bar (as on the dashboard) ---------- */
 @media (max-width: 899px) {
   .nav {
     top: 21px;
     left: 12px;
     right: 12px;
-    height: 57px;
-    padding: 0 22px 0 29px;
+    min-height: 58px;
+    padding: 7px 8px 7px 20px;
+    border-radius: 29px;
   }
 
-  .links,
-  .loginDesktop {
+  .links {
     display: none;
   }
 
@@ -113,21 +159,21 @@
     justify-content: center;
     width: 44px;
     height: 44px;
-    margin-right: -5px;
+    border-radius: 14px;
   }
 
-  /* Ikon tiga garis abu-abu tebal */
   .bars {
     display: flex;
     flex-direction: column;
     gap: 5px;
-    width: 34px;
+    width: 28px;
   }
 
   .bars span {
-    height: 4px;
-    border-radius: 4px;
-    background: #6b6b6b;
+    display: block;
+    height: 3px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.5);
   }
 
   .overlay {
@@ -135,34 +181,58 @@
     position: fixed;
     inset: 0;
     z-index: 40;
-    background: rgba(10, 10, 10, 0.55);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: rgba(10, 10, 10, 0.45);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
 
-  /* Menu rata kanan di bawah kapsul */
   .mobileMenu {
-    position: fixed;
-    top: 90px;
-    right: 27px;
-    z-index: 50;
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
-    font-family: var(--font-ui);
-    font-size: 16px;
-    font-weight: 300;
+    gap: 2px;
+    width: 220px;
+    padding: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 22px;
+    background: rgba(26, 26, 30, 0.86);
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
   }
 
-  .mobileMenu a:not(.login) {
-    padding: 10px 0;
-    line-height: 21px;
+  .mobileMenu a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 14px;
+    color: rgba(255, 255, 255, 0.66);
+    font-size: 15px;
+    font-weight: 500;
   }
 
-  .loginMobile {
-    margin-top: 9px;
-    border-radius: 12px;
-    background: #9ecd5a;
-    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35), inset 0 -2px 3px rgba(0, 0, 0, 0.15);
+  .mobileMenu a[aria-current="page"] {
+    background: rgba(255, 255, 255, 0.13);
+    color: #ffffff;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (max-width: 899px) {
+  .mobileMenu {
+    animation: menuIn 0.18s ease-out;
+  }
+}
+
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }

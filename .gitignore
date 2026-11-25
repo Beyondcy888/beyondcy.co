@@ -16,7 +16,9 @@ node_modules/
 /out/
 /build
 
-# secrets: this site has none, keep it that way (.env.example, with placeholders only, may be committed)
+# secrets: never commit these. The sign-in pages use the Supabase project URL and the publishable
+# key from .env.local (local) or the GitHub secrets (live). .env.example, with placeholders only,
+# is committed.
 .env
 .env.*
 !.env.example

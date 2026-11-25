@@ -1,0 +1,525 @@
+/* Login and reset-password pages: the ONE sign-in for the Tracker and the Beyond 360° Dashboard
+   (update v6, file 05). The design is the former login page of the tracker, unchanged: the slowly
+   morphing purple → magenta → pink → soft-orange shapes of the maintenance page on a dark page,
+   and a frosted dark card with the form. Only the font (Plus Jakarta Sans) and the wording changed.
+   The background is a fixed layer and the form scrolls above it, so a phone keyboard never clips
+   the card. */
+
+.page {
+  --text: #eeecf4;
+  --dim: #9a96ab;
+  --accent: #9ecd59;
+  --accent-hi: #b6db80;
+  --accent-ink: #131218;
+  --danger-light: #ffb4b4;
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: #131218;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------------------ background: fluid shapes */
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.blob {
+  position: absolute;
+  display: block;
+  border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%;
+  filter: blur(36px);
+}
+
+/* a long purple-to-magenta wave across the top left */
+.blobA {
+  width: 62vmax;
+  height: 24vmax;
+  left: -16vmax;
+  top: -4vmax;
+  border-radius: 42% 58% 64% 36% / 56% 40% 60% 44%;
+  background: linear-gradient(100deg, #4b23d6, #8a35ee 55%, #c43bd6);
+  opacity: 0.6;
+  transform: translate(0, 0) rotate(-24deg) scale(1, 1);
+}
+
+/* magenta, bottom left */
+.blobB {
+  width: 36vmax;
+  height: 30vmax;
+  left: -12vmax;
+  bottom: -12vmax;
+  border-radius: 58% 42% 40% 60% / 46% 58% 42% 54%;
+  background: linear-gradient(200deg, #a42ce0, #ee3f9e);
+  opacity: 0.55;
+  transform: translate(0, 0) rotate(12deg) scale(1, 1);
+}
+
+/* a pink wave across the top right */
+.blobC {
+  width: 56vmax;
+  height: 22vmax;
+  right: -18vmax;
+  top: -2vmax;
+  border-radius: 60% 40% 38% 62% / 44% 58% 42% 56%;
+  background: linear-gradient(80deg, #ff7aa8, #e2368f 60%, #b42fd0);
+  opacity: 0.52;
+  transform: translate(0, 0) rotate(26deg) scale(1, 1);
+}
+
+/* soft orange, bottom right */
+.blobD {
+  width: 44vmax;
+  height: 30vmax;
+  right: -14vmax;
+  bottom: -12vmax;
+  border-radius: 54% 46% 42% 58% / 42% 56% 44% 58%;
+  background: linear-gradient(120deg, #ff6f8e, #ffa275 50%, #ffd29a);
+  opacity: 0.6;
+  transform: translate(0, 0) rotate(-14deg) scale(1, 1);
+}
+
+/* a low glow behind the card that leaks out around its edges */
+.blobE {
+  width: 52vmax;
+  height: 38vmax;
+  left: 50%;
+  top: 50%;
+  margin: -19vmax 0 0 -26vmax;
+  border-radius: 50% 50% 46% 54% / 56% 48% 52% 44%;
+  background: linear-gradient(100deg, #6c3cf0, #d23aa8 55%, #ff8a5c);
+  opacity: 0.24;
+  transform: translate(0, 0) rotate(0deg) scale(1, 1);
+}
+
+/* two small drifting drops */
+.blobF {
+  width: 16vmax;
+  height: 13vmax;
+  left: 6vmax;
+  top: 52%;
+  background: linear-gradient(140deg, #ff6fae, #ffad7c);
+  opacity: 0.46;
+  transform: translate(0, 0) rotate(0deg) scale(1, 1);
+}
+
+.blobG {
+  width: 15vmax;
+  height: 12vmax;
+  right: 7vmax;
+  top: 34%;
+  border-radius: 58% 42% 52% 48% / 44% 56% 44% 56%;
+  background: linear-gradient(160deg, #7b3ff2, #e2409e);
+  opacity: 0.4;
+  transform: translate(0, 0) rotate(0deg) scale(1, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .blob {
+    will-change: transform;
+  }
+  .blobA {
+    animation: blobA 27s ease-in-out infinite;
+  }
+  .blobB {
+    animation: blobB 40.5s ease-in-out infinite;
+  }
+  .blobC {
+    animation: blobC 27s ease-in-out infinite;
+  }
+  .blobD {
+    animation: blobD 40.5s ease-in-out infinite;
+  }
+  .blobE {
+    animation: blobE 27s ease-in-out infinite;
+  }
+  .blobF {
+    animation: blobF 13.5s ease-in-out infinite;
+  }
+  .blobG {
+    animation: blobG 13.5s ease-in-out infinite;
+  }
+}
+
+@keyframes blobA {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-24deg) scale(1, 1);
+  }
+  30% {
+    transform: translate(6%, 10%) rotate(-14deg) scale(1.08, 0.86);
+  }
+  65% {
+    transform: translate(10%, 2%) rotate(-30deg) scale(0.94, 1.14);
+  }
+}
+
+@keyframes blobB {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(12deg) scale(1, 1);
+  }
+  35% {
+    transform: translate(14%, -8%) rotate(-10deg) scale(1.1, 0.92);
+  }
+  70% {
+    transform: translate(6%, -16%) rotate(24deg) scale(0.92, 1.1);
+  }
+}
+
+@keyframes blobC {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(26deg) scale(1, 1);
+  }
+  40% {
+    transform: translate(-8%, 12%) rotate(14deg) scale(1.1, 0.88);
+  }
+  75% {
+    transform: translate(-12%, 4%) rotate(32deg) scale(0.92, 1.12);
+  }
+}
+
+@keyframes blobD {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-14deg) scale(1, 1);
+  }
+  33% {
+    transform: translate(-10%, -10%) rotate(6deg) scale(1.08, 0.92);
+  }
+  66% {
+    transform: translate(-4%, -16%) rotate(-24deg) scale(0.94, 1.1);
+  }
+}
+
+@keyframes blobE {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
+  }
+  50% {
+    transform: translate(4%, -5%) rotate(10deg) scale(1.08, 0.94);
+  }
+}
+
+@keyframes blobF {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
+  }
+  50% {
+    transform: translate(30%, -40%) rotate(40deg) scale(1.2, 0.85);
+  }
+}
+
+@keyframes blobG {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
+  }
+  50% {
+    transform: translate(-30%, 35%) rotate(-30deg) scale(0.85, 1.2);
+  }
+}
+
+/* ------------------------------------------------------------ the card */
+.scroll {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 48px 20px 28px;
+}
+
+.card {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px 40px 34px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 28px;
+  background: linear-gradient(160deg, rgb(32 30 40 / 0.78) 0%, rgb(19 18 24 / 0.72) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 40px 90px -30px rgb(0 0 0 / 0.75);
+  -webkit-backdrop-filter: blur(26px) saturate(140%);
+  backdrop-filter: blur(26px) saturate(140%);
+}
+
+/* the general Beyondcy logo (this page serves the Tracker and the Dashboard) */
+.logo {
+  display: block;
+  width: auto;
+  height: 28px;
+  max-width: none;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  margin-top: 36px;
+}
+
+.title {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+
+.text {
+  margin-top: 10px;
+  color: var(--dim);
+  line-height: 1.55;
+}
+
+.text strong {
+  color: var(--text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* boxed fields on the glass */
+.field {
+  margin-top: 20px;
+}
+
+.text + .field {
+  margin-top: 28px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.field input,
+.fieldRow {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.05);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.field input {
+  min-width: 0;
+  padding: 0 14px;
+}
+
+.fieldRow {
+  display: flex;
+  align-items: center;
+}
+
+.fieldRow input {
+  flex: 1;
+  min-height: 46px;
+  border: 0;
+  background: transparent;
+}
+
+.field input::placeholder {
+  color: color-mix(in srgb, var(--dim) 60%, transparent);
+}
+
+.field input:hover,
+.fieldRow:hover {
+  border-color: rgb(255 255 255 / 0.2);
+}
+
+.field > input:focus,
+.fieldRow:focus-within {
+  outline: none;
+  border-color: var(--accent);
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: 0 0 0 3px rgb(158 205 89 / 0.22);
+}
+
+.field input:focus-visible {
+  outline: none;
+}
+
+.toggle {
+  flex: none;
+  min-height: 34px;
+  margin-right: 7px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.toggle:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: var(--text);
+}
+
+.toggle:focus-visible,
+.submit:focus-visible,
+.link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 11px 14px;
+  border: 1px solid rgb(255 107 107 / 0.28);
+  border-radius: 12px;
+  background: rgb(255 107 107 / 0.1);
+  color: var(--danger-light);
+  line-height: 1.45;
+}
+
+.error svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 26px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  transition: background-color 0.15s;
+}
+
+.submit:hover:not(:disabled) {
+  background: var(--accent-hi);
+}
+
+.submit:disabled {
+  opacity: 0.75;
+  cursor: progress;
+}
+
+.links {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.link {
+  border-radius: 4px;
+  color: var(--dim);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--dim) 50%, transparent);
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  color: var(--text);
+}
+
+.foot {
+  color: rgb(238 236 244 / 0.55);
+  font-size: 12px;
+}
+
+/* while the sign-in is being checked, or the next page is opening */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 36px;
+}
+
+.bone {
+  display: block;
+  max-width: 100%;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.08);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bone {
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 899px) {
+  .blob {
+    filter: blur(30px);
+  }
+
+  .blobF,
+  .blobG {
+    display: none; /* behind the card on phones anyway */
+  }
+}
+
+@media (max-width: 520px) {
+  .scroll {
+    justify-content: flex-start;
+    padding: 28px 14px 22px;
+  }
+
+  .card {
+    padding: 30px 22px 26px;
+    border-radius: 24px;
+  }
+
+  .form,
+  .skeleton {
+    margin-top: 28px;
+  }
+
+  .title {
+    font-size: 1.75rem;
+  }
+}

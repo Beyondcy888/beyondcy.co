@@ -1,3 +1,4 @@
+import CursorGlow from "@/components/CursorGlow";
 import Navbar from "@/components/Navbar";
 import styles from "./not-found.module.css";
 
@@ -11,6 +12,7 @@ export const metadata = { title: "Page not found — Beyondcy" };
 export default function NotFound() {
   return (
     <>
+      <CursorGlow />
       <Navbar prefetch={false} />
       <main className={styles.page}>
         <h1>404</h1>

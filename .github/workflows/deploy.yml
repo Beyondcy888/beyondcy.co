@@ -2,7 +2,10 @@
 #   Now:   https://beyondcy888.github.io/beyondcy.co/
 #   Later: https://beyondcy.co (11_CONNECT_DOMAIN.md deletes the BASE_PATH line below,
 #          and the CNAME part of the check if that file adds a public/CNAME)
-# Needs: Settings → Pages → Source = GitHub Actions. No secrets: the site has none.
+# Needs: Settings → Pages → Source = GitHub Actions, and the repo secrets
+# VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY (Settings → Secrets and variables → Actions): the
+# SAME two names and values as in the tracker repo. The sign-in pages (/login, /reset-password)
+# use them; the code reads them as NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.
 name: Deploy portfolio
 on:
   push:
@@ -28,27 +31,42 @@ jobs:
           node-version: 24
           cache: npm
 
+      - name: Check the Supabase secrets are set
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            echo "::error::Add the repo secrets VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (Settings → Secrets and variables → Actions), with the same values as in the tracker repo, then re-run this workflow. Without them nobody can sign in to the Tracker or the Dashboard."
+            exit 1
+          fi
+
       - run: npm ci
       - run: npm run build   # Next.js static export: writes the site to out/
         env:
           BASE_PATH: /beyondcy.co   # remove when the domain is connected (file 11)
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
       - name: Make sure out/.nojekyll exists
         run: touch out/.nojekyll   # public/.nojekyll already puts it there; this is the safety net
 
-      - name: Check the build has no CNAME and no login page
+      - name: Check the build has the sign-in pages, no CNAME and no secrets
         run: |
           if [ ! -f out/index.html ] || [ ! -f out/404.html ]; then
             echo "::error::out/index.html or out/404.html is missing: the static export did not finish"
             exit 1
           fi
-          if [ -n "$(find out -name CNAME -print -quit)" ]; then
-            echo "::error::out/ contains a CNAME file. The domain is not connected yet (11_CONNECT_DOMAIN.md): remove public/CNAME"
+          if [ ! -f out/login/index.html ] || [ ! -f out/reset-password/index.html ]; then
+            echo "::error::out/login/ or out/reset-password/ is missing: the Tracker and the Dashboard send people there to sign in"
             exit 1
           fi
-          if [ -n "$(find out -iname 'login*' -print -quit)" ]; then
-            echo "::error::out/ contains a login page. It is not connected yet: keep it in app/_login (not app/login)"
-            find out -iname 'login*'
+          if grep -rIlE "service_role|sb_secret_[A-Za-z0-9_-]{20,}" out; then
+            echo "::error::A Supabase secret / service_role key was found in the build"
+            exit 1
+          fi
+          if [ -n "$(find out -name CNAME -print -quit)" ]; then
+            echo "::error::out/ contains a CNAME file. The domain is not connected yet (11_CONNECT_DOMAIN.md): remove public/CNAME"
             exit 1
           fi
 
