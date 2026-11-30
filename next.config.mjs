@@ -1,9 +1,9 @@
 // BASE PATH: the ONE place the sub-folder of the site comes from.
-//   GitHub Pages now:  BASE_PATH=/beyondcy.co  (set only in .github/workflows/deploy.yml)
-//   Local, and later at https://beyondcy.co:  not set  ->  "" (the site sits at the root)
+//   Online at https://beyondcy.co, and `npm run dev`:  not set  ->  "" (the site sits at the root)
+//   Local preview of all three sites (the dash repo's `npm run preview:both`):  BASE_PATH=/beyondcy.co
 // Never type "/beyondcy.co" anywhere else in the code. Everything reads this value:
 //   - Next itself (basePath): links, scripts, styles, fonts, the favicon
-//   - lib/site.js (through NEXT_PUBLIC_BASE_PATH below): asset() for files in public/, and siteUrl
+//   - lib/site.js (through NEXT_PUBLIC_BASE_PATH below): asset() for files in public/
 const basePath = (process.env.BASE_PATH || "").replace(/\/+$/, "");
 
 /** @type {import('next').NextConfig} */

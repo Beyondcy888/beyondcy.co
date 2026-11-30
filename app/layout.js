@@ -15,7 +15,7 @@ const inter = Inter({
 });
 
 export const metadata = {
-  // siteUrl follows the base path (lib/site.js): the github.io address now, https://beyondcy.co later.
+  // siteUrl (lib/site.js) is always https://beyondcy.co.
   // Each page adds its own canonical link and og:url with pageLinks() from lib/site.js.
   metadataBase: new URL(siteUrl),
   title: "Beyondcy",

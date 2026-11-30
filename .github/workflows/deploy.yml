@@ -1,7 +1,7 @@
 # Deploys the portfolio to GitHub Pages on every push to main.
-#   Now:   https://beyondcy888.github.io/beyondcy.co/
-#   Later: https://beyondcy.co (11_CONNECT_DOMAIN.md deletes the BASE_PATH line below,
-#          and the CNAME part of the check if that file adds a public/CNAME)
+#   https://beyondcy.co (the site sits at the root: no BASE_PATH here).
+#   The domain is saved in Settings → Pages → Custom domain. A deploy through Actions ignores
+#   CNAME files, so the repo has none (the check below stops one from slipping in).
 # Needs: Settings → Pages → Source = GitHub Actions, and the repo secrets
 # VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY (Settings → Secrets and variables → Actions): the
 # SAME two names and values as in the tracker repo. The sign-in pages (/login, /reset-password)
@@ -44,7 +44,6 @@ jobs:
       - run: npm ci
       - run: npm run build   # Next.js static export: writes the site to out/
         env:
-          BASE_PATH: /beyondcy.co   # remove when the domain is connected (file 11)
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
@@ -66,7 +65,7 @@ jobs:
             exit 1
           fi
           if [ -n "$(find out -name CNAME -print -quit)" ]; then
-            echo "::error::out/ contains a CNAME file. The domain is not connected yet (11_CONNECT_DOMAIN.md): remove public/CNAME"
+            echo "::error::out/ contains a CNAME file. Remove public/CNAME: the domain lives in Settings → Pages, and a deploy through Actions ignores CNAME files"
             exit 1
           fi
 
