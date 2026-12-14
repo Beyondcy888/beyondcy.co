@@ -23,6 +23,13 @@ node_modules/
 .env.*
 !.env.example
 *.pem
+*.key
+
+# kept out of this public repo on purpose: Edge Function source and update docs
+# (specs, SQL, task lists) stay on the owner's computer only
+supabase/
+*.md
+*.sql
 
 # logs
 *.log

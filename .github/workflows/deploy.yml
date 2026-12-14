@@ -42,6 +42,9 @@ jobs:
           fi
 
       - run: npm ci
+      # The Design Request form's text rules (lib/design-request/design-request-rules.js) against
+      # answers produced by the database. Must end with "18376 of 18376 checks passed".
+      - run: npm run test:rules
       - run: npm run build   # Next.js static export: writes the site to out/
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
@@ -50,7 +53,7 @@ jobs:
       - name: Make sure out/.nojekyll exists
         run: touch out/.nojekyll   # public/.nojekyll already puts it there; this is the safety net
 
-      - name: Check the build has the sign-in pages, no CNAME and no secrets
+      - name: Check the build has the sign-in pages, the design request form, no CNAME and no secrets
         run: |
           if [ ! -f out/index.html ] || [ ! -f out/404.html ]; then
             echo "::error::out/index.html or out/404.html is missing: the static export did not finish"
@@ -58,6 +61,10 @@ jobs:
           fi
           if [ ! -f out/login/index.html ] || [ ! -f out/reset-password/index.html ]; then
             echo "::error::out/login/ or out/reset-password/ is missing: the Tracker and the Dashboard send people there to sign in"
+            exit 1
+          fi
+          if [ ! -f out/design-request/index.html ]; then
+            echo "::error::out/design-request/index.html is missing: the hidden Design Request form (update v8) must open directly at beyondcy.co/design-request"
             exit 1
           fi
           if grep -rIlE "service_role|sb_secret_[A-Za-z0-9_-]{20,}" out; then
